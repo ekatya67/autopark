@@ -97,10 +97,3 @@ def get_waybill_details(waybill_id: int) -> dict | None:
         "season_coeff": row[8],
         "fuel_consumed": row[9],
     }
-
-
-if __name__ == "__main__":
-    coeff = get_season_coefficient("2026-12-02")
-    fuel = calculate_fuel(distance_km=720, base_fuel_rate=18.0, cargo_weight=4.0, season_coeff=coeff)
-    print(f"Сезонный коэффициент: {coeff}")
-    print(f"Расчётный расход топлива: {fuel} л")

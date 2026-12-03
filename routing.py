@@ -96,12 +96,3 @@ def save_route_for_order(order_id: int, route: RouteResult) -> int:
             VALUES (?, ?, ?)""",(order_id, route.path_description, route.total_distance))
         conn.commit()
         return cursor.lastrowid
-
-
-if __name__ == "__main__":
-    result = find_shortest_route("Санкт-Петербург", "Москва")
-    if result:
-        print(f"Маршрут: {result.path_description}")
-        print(f"Общее расстояние: {result.total_distance} км")
-    else:
-        print("Маршрут не найден.")
