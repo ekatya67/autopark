@@ -10,6 +10,7 @@ from transport import Transport, add_transport, edit_transport, delete_transport
 from routing import get_all_locations, find_shortest_route
 from orders import create_and_process_order, complete_order, get_all_orders
 from reports import get_fleet_utilization_report, get_mileage_report, get_fuel_costs_report
+import sqlite3
 
 
 ADMIN_LOGIN = "admin"
@@ -225,6 +226,13 @@ class LogisticsApp(QMainWindow):
             )
         except ValueError as e:
             QMessageBox.warning(self, "Невозможно оформить", str(e))
+
+        except sqlite3.Error as e:
+            QMessageBox.critical(
+                self,
+                "Ошибка базы данных",
+                f"Не удалось сохранить заявку: {e}"
+            )
 
     def handle_complete_order(self):
         row = self.orders_table.currentRow()
