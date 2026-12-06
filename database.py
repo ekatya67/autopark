@@ -5,11 +5,13 @@ import os
 data_dir = 'data'
 db_path = os.path.join(data_dir, 'logist.db')
 
+
 def get_connection():
     os.makedirs(data_dir, exist_ok=True)
     conn = sqlite3.connect(db_path)
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
+
 
 def init_db():
     with get_connection() as conn:
@@ -82,6 +84,7 @@ def init_db():
         """)
 
         conn.commit()
+
 
 if __name__ == '__main__':
     init_db()

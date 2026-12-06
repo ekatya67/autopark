@@ -10,9 +10,6 @@ class RouteResult:
     path: list[str]
     total_distance: float
 
-
-
-
     @property
     def path_description(self) -> str:
         return " -> ".join(self.path)
@@ -23,13 +20,17 @@ def get_all_locations() -> dict[int, str]:
         rows = conn.execute("SELECT id, name FROM locations").fetchall()
     return {loc_id: name for loc_id, name in rows}
 
-def build_graph() -> tuple[dict[int, list[tuple[int, float]]], dict[int, str], dict[str, int]]:
+
+def build_graph() -> tuple[dict[int, list[tuple[int, float]]],
+                           dict[int, str], dict[str, int]]:
     id_to_name = get_all_locations()
     name_to_id = {name.lower(): loc_id for loc_id, name in id_to_name.items()}
-    graph: dict[int, list[tuple[int, float]]] = {loc_id: [] for loc_id in id_to_name}
+    graph: dict[int, list[tuple[int, float]]] = {
+        loc_id: [] for loc_id in id_to_name}
 
     with get_connection() as conn:
-        roads = conn.execute("SELECT from_loc_id, to_loc_id, distance_km FROM roads").fetchall()
+        roads = conn.execute(
+            "SELECT from_loc_id, to_loc_id, distance_km FROM roads").fetchall()
 
     for from_id, to_id, dist in roads:
         if from_id in graph:
@@ -37,14 +38,17 @@ def build_graph() -> tuple[dict[int, list[tuple[int, float]]], dict[int, str], d
 
     return graph, id_to_name, name_to_id
 
-def find_shortest_route(origin_name: str, dest_name: str) -> RouteResult | None:
+
+def find_shortest_route(origin_name: str,
+                        dest_name: str) -> RouteResult | None:
     graph, id_to_name, name_to_id = build_graph()
 
     start_id = name_to_id.get(origin_name.strip().lower())
     end_id = name_to_id.get(dest_name.strip().lower())
 
     if start_id is None or end_id is None:
-        raise ValueError("Один или оба указанных пункта отсутствуют в базе данных.")
+        raise ValueError(
+            "Один или оба указанных пункта отсутствуют в базе данных.")
 
     if start_id == end_id:
         city = id_to_name[start_id]
@@ -90,9 +94,10 @@ def find_shortest_route(origin_name: str, dest_name: str) -> RouteResult | None:
         total_distance=distances[end_id]
     )
 
+
 def save_route_for_order(order_id: int, route: RouteResult) -> int:
     with get_connection() as conn:
         cursor = conn.execute("""INSERT INTO calculated_routes (order_id, path_description, total_distance)
-            VALUES (?, ?, ?)""",(order_id, route.path_description, route.total_distance))
+            VALUES (?, ?, ?)""", (order_id, route.path_description, route.total_distance))
         conn.commit()
         return cursor.lastrowid

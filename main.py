@@ -37,20 +37,22 @@ class AdminLoginDialog(QDialog):
         layout.addRow(btn_login)
 
     def check_credentials(self):
-        if self.login_input.text().strip() == ADMIN_LOGIN and self.pass_input.text() == ADMIN_PASSWORD:
+        if self.login_input.text().strip(
+        ) == ADMIN_LOGIN and self.pass_input.text() == ADMIN_PASSWORD:
             self.accept()
         else:
             QMessageBox.warning(self, "Ошибка", "Неверный логин или пароль!")
 
 
 class VehicleDialog(QDialog):
-    def __init__(self, transport: Transport | None = None):
-        super().__init__()
+    def __init__(self, parent=None, transport: Transport | None = None):
+        super().__init__(parent)
         self.setWindowTitle("Редактировать ТС" if transport else "Добавить ТС")
         self.setFixedSize(320, 200)
 
         layout = QFormLayout(self)
-        self.plate_input = QLineEdit(transport.plate_number if transport else "")
+        self.plate_input = QLineEdit(
+            transport.plate_number if transport else "")
         self.model_input = QLineEdit(transport.model if transport else "")
 
         self.cap_input = QDoubleSpinBox()
@@ -61,10 +63,11 @@ class VehicleDialog(QDialog):
         self.fuel_input = QDoubleSpinBox()
         self.fuel_input.setRange(1.0, 100.0)
         self.fuel_input.setSuffix(" л/100км")
-        self.fuel_input.setValue(transport.base_fuel_rate if transport else 18.0)
+        self.fuel_input.setValue(
+            transport.base_fuel_rate if transport else 18.0)
 
         if transport:
-            self.plate_input.setEnabled(False) 
+            self.plate_input.setEnabled(False)
 
         layout.addRow("Госномер:", self.plate_input)
         layout.addRow("Марка и модель:", self.model_input)
@@ -81,7 +84,7 @@ class LogisticsApp(QMainWindow):
         super().__init__()
         self.setWindowTitle("Информационная система управления автопарком")
         self.resize(1050, 680)
-        self.role = "client" 
+        self.role = "client"
 
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
@@ -117,10 +120,12 @@ class LogisticsApp(QMainWindow):
             if dlg.exec() == QDialog.DialogCode.Accepted:
                 self.role = "admin"
                 self.role_label.setText("Текущий режим: АДМИНИСТРАТОР")
-                self.role_label.setStyleSheet("font-weight: bold; color: #b71c1c;")
+                self.role_label.setStyleSheet(
+                    "font-weight: bold; color: #b71c1c;")
                 self.admin_btn.setText("Выйти из режима админа")
                 self.update_admin_ui()
-                QMessageBox.information(self, "Успех", "Права администратора активированы.")
+                QMessageBox.information(
+                    self, "Успех", "Права администратора активированы.")
         else:
             self.role = "client"
             self.role_label.setText("Текущий режим: Клиент / Диспетчер")
@@ -139,7 +144,8 @@ class LogisticsApp(QMainWindow):
         tab = QWidget()
         layout = QVBoxLayout(tab)
 
-        form_group = QGroupBox("Оформление новой заявки (автоподбор ТС, расчёт маршрута и топлива)")
+        form_group = QGroupBox(
+            "Оформление новой заявки (автоподбор ТС, расчёт маршрута и топлива)")
         form_layout = QHBoxLayout(form_group)
 
         self.combo_origin = QComboBox()
@@ -176,10 +182,12 @@ class LogisticsApp(QMainWindow):
         self.orders_table.setHorizontalHeaderLabels([
             "ID", "Откуда", "Куда", "Груз", "Вес (т)", "Дата", "Статус", "Автомобиль", "Дистанция (км)"
         ])
-        self.orders_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.orders_table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.orders_table)
 
-        self.btn_complete_order = QPushButton("Завершить выбранный рейс (только админ)")
+        self.btn_complete_order = QPushButton(
+            "Завершить выбранный рейс (только админ)")
         self.btn_complete_order.clicked.connect(self.handle_complete_order)
         layout.addWidget(self.btn_complete_order)
 
@@ -197,16 +205,23 @@ class LogisticsApp(QMainWindow):
             return
 
         try:
-            summary = create_and_process_order(origin, dest, cargo, weight, date_str)
+            summary = create_and_process_order(
+                origin, dest, cargo, weight, date_str)
             self.cargo_name_input.clear()
             self.refresh_all_data()
             QMessageBox.information(
                 self,
                 "Заявка оформлена",
                 f"Заявка №{summary.order_id} принята в работу!\n"
-                f"Назначена машина: {summary.vehicle.model} ({summary.vehicle.plate_number})\n"
-                f"Маршрут: {summary.route.path_description} ({summary.route.total_distance} км)\n"
-                f"Путевой лист №{summary.waybill_id} | Топливо: {summary.fuel_consumed} л"
+                f"Назначена машина: {
+                    summary.vehicle.model} ({
+                    summary.vehicle.plate_number})\n"
+                f"Маршрут: {
+                    summary.route.path_description} ({
+                    summary.route.total_distance} км)\n"
+                f"Путевой лист №{
+                    summary.waybill_id} | Топливо: {
+                    summary.fuel_consumed} л"
             )
         except ValueError as e:
             QMessageBox.warning(self, "Невозможно оформить", str(e))
@@ -219,7 +234,8 @@ class LogisticsApp(QMainWindow):
         order_id = int(self.orders_table.item(row, 0).text())
         if complete_order(order_id):
             self.refresh_all_data()
-            QMessageBox.information(self, "Готово", f"Рейс по заявке №{order_id} завершён, машина свободна.")
+            QMessageBox.information(
+                self, "Готово", f"Рейс по заявке №{order_id} завершён, машина свободна.")
 
     def setup_vehicles_tab(self):
         tab = QWidget()
@@ -239,10 +255,11 @@ class LogisticsApp(QMainWindow):
         layout.addLayout(search_bar)
         self.vehicles_table = QTableWidget(0, 6)
         self.vehicles_table.setHorizontalHeaderLabels([
-        "ID", "Госномер", "Марка и модель", "Грузоподъёмность (т)", "Расход (л/100км)", "Статус"])
-        self.vehicles_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+            "ID", "Госномер", "Марка и модель", "Грузоподъёмность (т)", "Расход (л/100км)", "Статус"])
+        self.vehicles_table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.vehicles_table)
-       
+
         admin_btns = QHBoxLayout()
         self.btn_add_ts = QPushButton("Добавить ТС")
         self.btn_edit_ts = QPushButton("Редактировать ТС")
@@ -258,40 +275,50 @@ class LogisticsApp(QMainWindow):
 
     def handle_find_vehicle(self):
         weight = self.search_weight_input.value()
-        ts = find_suitable_vehicle(weight)
+        ts = find_suitable_transport(weight)
         if ts:
-            QMessageBox.information(self, "Подходящее ТС найдено", ts.get_info())
+            QMessageBox.information(
+                self, "Подходящее ТС найдено", ts.get_info())
         else:
-            QMessageBox.warning(self, "Нет машин", f"Свободных машин от {weight} т сейчас нет.")
+            QMessageBox.warning(
+                self,
+                "Нет машин",
+                f"Свободных машин от {weight} т сейчас нет.")
 
     def handle_add_vehicle(self):
         dlg = VehicleDialog(self)
         if dlg.exec() == QDialog.DialogCode.Accepted:
             ok = add_transport(
-            dlg.plate_input.text(),
-            dlg.model_input.text(),
-            dlg.cap_input.value(),
-            dlg.fuel_input.value(),
-            role=self.role)
+                dlg.plate_input.text(),
+                dlg.model_input.text(),
+                dlg.cap_input.value(),
+                dlg.fuel_input.value(),
+                role=self.role)
         if ok:
             self.refresh_all_data()
         else:
-            QMessageBox.warning(self, "Ошибка", "ТС с таким госномером уже существует.")
+            QMessageBox.warning(
+                self, "Ошибка", "ТС с таким госномером уже существует.")
 
     def handle_edit_vehicle(self):
         row = self.vehicles_table.currentRow()
         if row < 0:
-                return 
+            return
         ts = Transport(
-        id=int(self.vehicles_table.item(row, 0).text()),
-        plate_number=self.vehicles_table.item(row, 1).text(),
-        model=self.vehicles_table.item(row, 2).text(),
-        capacity=float(self.vehicles_table.item(row, 3).text()),
-        base_fuel_rate=float(self.vehicles_table.item(row, 4).text()),
-        status=self.vehicles_table.item(row, 5).text(),)
+            id=int(self.vehicles_table.item(row, 0).text()),
+            plate_number=self.vehicles_table.item(row, 1).text(),
+            model=self.vehicles_table.item(row, 2).text(),
+            capacity=float(self.vehicles_table.item(row, 3).text()),
+            base_fuel_rate=float(self.vehicles_table.item(row, 4).text()),
+            status=self.vehicles_table.item(row, 5).text(),)
         dlg = VehicleDialog(self, ts)
         if dlg.exec() == QDialog.DialogCode.Accepted:
-            edit_transport(ts.id, dlg.model_input.text(), dlg.cap_input.value(), dlg.fuel_input.value(), role=self.role)
+            edit_transport(
+                ts.id,
+                dlg.model_input.text(),
+                dlg.cap_input.value(),
+                dlg.fuel_input.value(),
+                role=self.role)
         self.refresh_all_data()
 
     def handle_delete_vehicle(self):
@@ -303,8 +330,11 @@ class LogisticsApp(QMainWindow):
             delete_transport(ts_id, role=self.role)
             self.refresh_all_data()
         except Exception:
-            QMessageBox.warning(self, "Ошибка", "Нельзя удалить ТС, по которому уже есть путевые листы.")
-      
+            QMessageBox.warning(
+                self,
+                "Ошибка",
+                "Нельзя удалить ТС, по которому уже есть путевые листы.")
+
     def setup_routing_tab(self):
         tab = QWidget()
         layout = QVBoxLayout(tab)
@@ -319,29 +349,35 @@ class LogisticsApp(QMainWindow):
         bar.addWidget(self.route_to)
         bar.addWidget(btn_calc)
         layout.addLayout(bar)
-        self.route_result_label = QLabel("Выберите города и нажмите кнопку расчёта.")
-        self.route_result_label.setStyleSheet("font-size: 14px; padding: 15px; background: #f5f5f5;")
+        self.route_result_label = QLabel(
+            "Выберите города и нажмите кнопку расчёта.")
+        self.route_result_label.setStyleSheet(
+            "font-size: 14px; padding: 15px; background: #f5f5f5;")
         layout.addWidget(self.route_result_label)
         layout.addStretch()
         self.tabs.addTab(tab, "3. Маршрутизация")
 
     def handle_test_route(self):
-        res = find_shortest_route(self.route_from.currentText(), self.route_to.currentText())
+        res = find_shortest_route(
+            self.route_from.currentText(),
+            self.route_to.currentText())
         if res:
             self.route_result_label.setText(
-            f"Оптимальный маршрут: {res.path_description}\n"
-            f"Общая протяжённость: {res.total_distance} км"
+                f"Оптимальный маршрут: {res.path_description}\n"
+                f"Общая протяжённость: {res.total_distance} км"
             )
         else:
-            self.route_result_label.setText("Маршрут между выбранными пунктами не найден.")
+            self.route_result_label.setText(
+                "Маршрут между выбранными пунктами не найден.")
 
     def setup_waybills_tab(self):
         tab = QWidget()
         layout = QVBoxLayout(tab)
         self.waybills_table = QTableWidget(0, 7)
         self.waybills_table.setHorizontalHeaderLabels([
-        "№ ПЛ", "Дата создания", "Автомобиль", "Маршрут", "Пробег (км)", "Коэф. сезона", "Топливо (л)"])
-        self.waybills_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+            "№ ПЛ", "Дата создания", "Автомобиль", "Маршрут", "Пробег (км)", "Коэф. сезона", "Топливо (л)"])
+        self.waybills_table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.waybills_table)
         self.tabs.addTab(tab, "4. Путевые листы и топливо")
 
@@ -351,9 +387,9 @@ class LogisticsApp(QMainWindow):
         controls = QHBoxLayout()
         self.rep_type = QComboBox()
         self.rep_type.addItems([
-        "1. Загрузка автопарка",
-        "2. Пробеги транспортных средств",
-        "3. Затраты на топливо"])
+            "1. Загрузка автопарка",
+            "2. Пробеги транспортных средств",
+            "3. Затраты на топливо"])
         self.rep_start = QDateEdit(QDate.currentDate().addMonths(-1))
         self.rep_start.setCalendarPopup(True)
         self.rep_start.setDisplayFormat("yyyy-MM-dd")
@@ -379,7 +415,8 @@ class LogisticsApp(QMainWindow):
         self.report_summary_label.setStyleSheet("font-weight: bold;")
         layout.addWidget(self.report_summary_label)
         self.report_table = QTableWidget()
-        self.report_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.report_table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.report_table)
         self.tabs.addTab(tab, "5. Отчётность")
 
@@ -390,22 +427,24 @@ class LogisticsApp(QMainWindow):
         if idx == 0:
             data = get_fleet_utilization_report(d1, d2)
             self.report_summary_label.setText(
-            f"Всего ТС: {data['total_vehicles']} | В рейсе сейчас: {data['utilization_percent']}% | Статусы: {data['status_counts']}")
+                f"Всего ТС: {data['total_vehicles']} | В рейсе сейчас: {data['utilization_percent']}% | Статусы: {data['status_counts']}")
             rows = data["vehicles_detail"]
             self.fill_report_table(["Госномер", "Модель", "Текущий статус", "Рейсов за период"], [
-            [r["plate_number"], r["model"], r["current_status"], str(r["trips_count"])] for r in rows])
+                [r["plate_number"], r["model"], r["current_status"], str(r["trips_count"])] for r in rows])
         elif idx == 1:
             rows = get_mileage_report(d1, d2)
-            self.report_summary_label.setText("Отчёт по суммарным пробегам за выбранный период:")
+            self.report_summary_label.setText(
+                "Отчёт по суммарным пробегам за выбранный период:")
             self.fill_report_table(["Госномер", "Модель", "Выполнено рейсов", "Общий пробег (км)"], [
-            [r["plate_number"], r["model"], str(r["trips_count"]), str(r["total_mileage_km"])] for r in rows])
+                [r["plate_number"], r["model"], str(r["trips_count"]), str(r["total_mileage_km"])] for r in rows])
         elif idx == 2:
             price = self.fuel_price_input.value()
             rows = get_fuel_costs_report(d1, d2, fuel_price_per_liter=price)
             total_rub = round(sum(r["total_cost_rub"] for r in rows), 2)
-            self.report_summary_label.setText(f"Итоговые затраты на топливо за период: {total_rub} руб.")
+            self.report_summary_label.setText(
+                f"Итоговые затраты на топливо за период: {total_rub} руб.")
             self.fill_report_table(["Госномер", "Модель", "Пробег (км)", "Топливо (л)", "Затраты (руб.)"], [
-            [r["plate_number"], r["model"], str(r["total_km"]), str(r["total_liters"]), str(r["total_cost_rub"])] for r in rows])
+                [r["plate_number"], r["model"], str(r["total_km"]), str(r["total_liters"]), str(r["total_cost_rub"])] for r in rows])
 
     def fill_report_table(self, headers: list[str], rows: list[list[str]]):
         self.report_table.clear()
@@ -415,32 +454,36 @@ class LogisticsApp(QMainWindow):
         for r_idx, row in enumerate(rows):
             for c_idx, val in enumerate(row):
                 self.report_table.setItem(r_idx, c_idx, QTableWidgetItem(val))
-  
+
     def refresh_all_data(self):
         cities = list(get_all_locations().values())
-        for combo in (self.combo_origin, self.combo_dest, self.route_from, self.route_to):
+        for combo in (self.combo_origin, self.combo_dest,
+                      self.route_from, self.route_to):
             curr = combo.currentText()
             combo.clear()
             combo.addItems(cities)
             if curr in cities:
                 combo.setCurrentText(curr)
-            
+
             with get_connection() as conn:
-                v_rows = conn.execute("SELECT id, plate_number, model, capacity, base_fuel_rate, status FROM vehicles").fetchall()
+                v_rows = conn.execute(
+                    "SELECT id, plate_number, model, capacity, base_fuel_rate, status FROM vehicles").fetchall()
                 self.vehicles_table.setRowCount(len(v_rows))
                 for r_idx, row in enumerate(v_rows):
                     for c_idx, val in enumerate(row):
-                        self.vehicles_table.setItem(r_idx, c_idx, QTableWidgetItem(str(val)))
-       
+                        self.vehicles_table.setItem(
+                            r_idx, c_idx, QTableWidgetItem(str(val)))
+
         orders = get_all_orders()
         self.orders_table.setRowCount(len(orders))
         for r_idx, o in enumerate(orders):
             vals = [
-            o["id"], o["origin"], o["dest"], o["cargo_name"],
-            o["cargo_weight"], o["delivery_date"], o["status"],
-            o["plate_number"], o["distance_km"]]
+                o["id"], o["origin"], o["dest"], o["cargo_name"],
+                o["cargo_weight"], o["delivery_date"], o["status"],
+                o["plate_number"], o["distance_km"]]
             for c_idx, val in enumerate(vals):
-                self.orders_table.setItem(r_idx, c_idx, QTableWidgetItem(str(val)))
+                self.orders_table.setItem(
+                    r_idx, c_idx, QTableWidgetItem(str(val)))
         with get_connection() as conn:
             w_rows = conn.execute("""SELECT w.id, w.created_at, v.plate_number, cr.path_description,
             cr.total_distance, w.season_coeff, w.fuel_consumed
@@ -451,7 +494,8 @@ class LogisticsApp(QMainWindow):
             self.waybills_table.setRowCount(len(w_rows))
             for r_idx, row in enumerate(w_rows):
                 for c_idx, val in enumerate(row):
-                    self.waybills_table.setItem(r_idx, c_idx, QTableWidgetItem(str(val)))
+                    self.waybills_table.setItem(
+                        r_idx, c_idx, QTableWidgetItem(str(val)))
 
 
 if __name__ == "__main__":

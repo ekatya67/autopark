@@ -31,13 +31,15 @@ def admin_only(func):
     @wraps(func)
     def wrapper(*args, role: str = "dispatcher", **kwargs):
         if role != "admin":
-            raise PermissionError("Ошибка доступа. Действие разрешено только администратору.")
+            raise PermissionError(
+                "Ошибка доступа. Действие разрешено только администратору.")
         return func(*args, **kwargs)
     return wrapper
 
 
 @admin_only
-def add_transport(plate_number: str, model: str, capacity: float, base_fuel_rate: float) -> bool:
+def add_transport(plate_number: str, model: str,
+                  capacity: float, base_fuel_rate: float) -> bool:
     try:
         with get_connection() as conn:
             conn.execute(
@@ -50,7 +52,8 @@ def add_transport(plate_number: str, model: str, capacity: float, base_fuel_rate
 
 
 @admin_only
-def edit_transport(vehicle_id: int, model: str, capacity: float, base_fuel_rate: float) -> bool:
+def edit_transport(vehicle_id: int, model: str,
+                   capacity: float, base_fuel_rate: float) -> bool:
     with get_connection() as conn:
         cur = conn.execute(
             """UPDATE vehicles

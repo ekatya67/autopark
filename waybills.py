@@ -23,13 +23,15 @@ def get_season_coefficient(date_str: str | None = None) -> float:
         return 1.15
     return 1.0
 
+
 def calculate_fuel(
-    distance_km: float,
-    base_fuel_rate: float,
-    cargo_weight: float = 0.0,
-    season_coeff: float = 1.0) -> float:
+        distance_km: float,
+        base_fuel_rate: float,
+        cargo_weight: float = 0.0,
+        season_coeff: float = 1.0) -> float:
     if distance_km < 0 or base_fuel_rate <= 0:
-        raise ValueError("Дистанция и базовая норма расхода должны быть положительными.")
+        raise ValueError(
+            "Дистанция и базовая норма расхода должны быть положительными.")
 
     cargo_addition = cargo_weight * 1.3
     effective_rate = base_fuel_rate + cargo_addition
@@ -37,15 +39,20 @@ def calculate_fuel(
     total_fuel = (distance_km / 100.0) * effective_rate * season_coeff
     return round(total_fuel, 2)
 
+
 def create_waybill(
-    route_id: int,
-    vehicle_id: int,
-    distance_km: float,
-    base_fuel_rate: float,
-    cargo_weight: float,
-    delivery_date: str | None = None) -> Waybill:
+        route_id: int,
+        vehicle_id: int,
+        distance_km: float,
+        base_fuel_rate: float,
+        cargo_weight: float,
+        delivery_date: str | None = None) -> Waybill:
     season_coeff = get_season_coefficient(delivery_date)
-    fuel_needed = calculate_fuel(distance_km, base_fuel_rate, cargo_weight, season_coeff)
+    fuel_needed = calculate_fuel(
+        distance_km,
+        base_fuel_rate,
+        cargo_weight,
+        season_coeff)
     created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     with get_connection() as conn:

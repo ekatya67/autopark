@@ -17,22 +17,24 @@ class OrderSummary:
 
 
 def create_and_process_order(
-    origin_name: str,
-    dest_name: str,
-    cargo_name: str,
-    cargo_weight: float,
-    delivery_date: str) -> OrderSummary:
-   
+        origin_name: str,
+        dest_name: str,
+        cargo_name: str,
+        cargo_weight: float,
+        delivery_date: str) -> OrderSummary:
+
     if cargo_weight <= 0:
         raise ValueError("Масса груза должна быть больше нуля.")
 
     route = find_shortest_route(origin_name, dest_name)
     if route is None:
-        raise ValueError(f"Маршрут между '{origin_name}' и '{dest_name}' не найден в дорожной сети.")
+        raise ValueError(
+            f"Маршрут между '{origin_name}' и '{dest_name}' не найден в дорожной сети.")
 
     transport = find_suitable_transport(cargo_weight)
     if transport is None:
-        raise ValueError(f"Нет свободных машин грузоподъёмностью от {cargo_weight} т.")
+        raise ValueError(
+            f"Нет свободных машин грузоподъёмностью от {cargo_weight} т.")
 
     season_coeff = get_season_coefficient(delivery_date)
     fuel_needed = calculate_fuel(
@@ -43,8 +45,12 @@ def create_and_process_order(
     created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     with get_connection() as conn:
-        orig_row = conn.execute("SELECT id FROM locations WHERE LOWER(name) = ?", (route.origin.lower(),)).fetchone()
-        dest_row = conn.execute("SELECT id FROM locations WHERE LOWER(name) = ?", (route.destination.lower(),)).fetchone()
+        orig_row = conn.execute(
+            "SELECT id FROM locations WHERE LOWER(name) = ?", (route.origin,)).fetchone()
+        dest_row = conn.execute(
+            "SELECT id FROM locations WHERE LOWER(name) = ?",
+            (route.destination,
+             )).fetchone()
 
         cur_order = conn.execute("""INSERT INTO orders (origin_id, dest_id, cargo_name, cargo_weight, delivery_date, status)
             VALUES (?, ?, ?, ?, ?, 'В работе')""", (orig_row[0], dest_row[0], cargo_name.strip(), cargo_weight, delivery_date))
@@ -58,7 +64,8 @@ def create_and_process_order(
             VALUES (?, ?, ?, ?, ?)""", (route_id, transport.id, fuel_needed, season_coeff, created_at))
         waybill_id = cur_waybill.lastrowid
 
-        conn.execute("UPDATE vehicles SET status = 'В рейсе' WHERE id = ?", (transport.id,))
+        conn.execute(
+            "UPDATE vehicles SET status = 'В рейсе' WHERE id = ?", (transport.id,))
         conn.commit()
 
     return OrderSummary(
@@ -68,6 +75,7 @@ def create_and_process_order(
         waybill_id=waybill_id,
         fuel_consumed=fuel_needed,
         season_coeff=season_coeff)
+
 
 def complete_order(order_id: int) -> bool:
     with get_connection() as conn:
@@ -81,8 +89,10 @@ def complete_order(order_id: int) -> bool:
             return False
 
         vehicle_id = row[0]
-        conn.execute("UPDATE orders SET status = 'Выполнена' WHERE id = ?", (order_id,))
-        conn.execute("UPDATE vehicles SET status = 'Свободен' WHERE id = ?", (vehicle_id,))
+        conn.execute(
+            "UPDATE orders SET status = 'Выполнена' WHERE id = ?", (order_id,))
+        conn.execute(
+            "UPDATE vehicles SET status = 'Свободен' WHERE id = ?", (vehicle_id,))
         conn.commit()
         return True
 
@@ -135,5 +145,11 @@ if __name__ == "__main__":
     )
     print(f"Заявка №{summary.order_id} оформлена!")
     print(f"Машина: {summary.vehicle.model} ({summary.vehicle.plate_number})")
-    print(f"Маршрут: {summary.route.path_description} ({summary.route.total_distance} км)")
-    print(f"Путевой лист №{summary.waybill_id}, расход топлива: {summary.fuel_consumed} л")
+    print(
+        f"Маршрут: {
+            summary.route.path_description} ({
+            summary.route.total_distance} км)")
+    print(
+        f"Путевой лист №{
+            summary.waybill_id}, расход топлива: {
+            summary.fuel_consumed} л")
